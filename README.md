@@ -24,7 +24,12 @@
 <p align="center">
   <img src="game/screenshots/campaign/mobile-journey-390.webp" width="240" alt="手機旅程帶">
   <img src="game/screenshots/campaign/mobile-campaign-390.webp" width="240" alt="手機全旅程完成頁">
-  <img src="game/screenshots/i18n/home-en.webp" width="240" alt="英文版首頁">
+  <img src="game/screenshots/tutorial/tutorial-mobile-390.webp" width="240" alt="手機互動教學">
+</p>
+
+<p align="center">
+  <img src="game/screenshots/tutorial/tutorial-1024.webp" width="280" alt="互動教學練習局">
+  <img src="game/screenshots/tutorial/tutorial-finish-1024.webp" width="280" alt="完成三步教學">
 </p>
 
 ---
@@ -37,7 +42,7 @@
 | [`game/README.md`](game/README.md) | 遊戲完整說明、玩法、專案結構 |
 | [`設計企劃.md`](設計企劃.md) | 設計理念、玩法、評審得分點、14 日路線圖 |
 | [`ui-mockup.html`](ui-mockup.html) | 早期 UI 互動 mockup |
-| [`game/TEST-REPORT.md`](game/TEST-REPORT.md) | 自動流程、離線、三語、手機、計時、茶樓一日測試報告 |
+| [`game/TEST-REPORT.md`](game/TEST-REPORT.md) | 自動流程、離線、三語、手機、計時、茶樓一日、互動教學測試報告 |
 | [`game/art/`](game/art/) | 插畫風格、prompt、清單與轉檔工具 |
 
 ## 遊戲特色
@@ -47,6 +52,7 @@
 | 茶樓一日 | 主頁「朝茶樓 → 晝街市 → 暮公園」旅程帶；每站 `n/5`，完成站顯示首次通關時間 |
 | 3 個主題 | 茶樓、街市、公園；每個主題 5 關；可自由選，不硬鎖 |
 | 3 種配對 | 相同、同類、相襯；第 4、5 關混合 |
+| 互動教學 | 「點樣玩？」開 3 步練習局：相同 → 同類 → 相襯；有提示、可重試、不影響進度 |
 | 49 組配對 | 59 張卡牌插畫，全部 WebP |
 | 全旅程總時間 | 三個主題首次通關時間相加；重玩不令總時間變長 |
 | 下一站 | 完成主題後直接帶你去下一個未完成主題 |
@@ -100,15 +106,16 @@ xdg-open game/index.html
 ## 玩法
 
 1. 由茶樓開始；主頁旅程帶顯示朝、晝、暮三站，三個主題仍可自由選。
-2. 按「開始遊戲」，入場前可揀字級與高對比。
-3. 點兩張卡配對：
+2. 第一次玩，可先按「點樣玩？」開 3 步互動練習局：相同 → 同類 → 相襯；唔計分、唔計時。
+3. 按「開始遊戲」，入場前可揀字級與高對比。
+4. 點兩張卡配對：
    - 相同 → 第 1 關
    - 同類 → 第 2 關
    - 相襯 → 第 3 關
    - 混合 → 第 4、5 關
-4. 配對成功，點心紙蓋印，茶博士讀出一句回憶。
-5. 完成 5 關，完成頁顯示該主題的總時間與總星數；按「下一站」去未完成的主題。
-6. 三個主題都完成後，全旅程完成頁顯示三站時間、全旅程總時間、45 星與回憶卡總數，可列印茶樓常客證。
+5. 配對成功，點心紙蓋印，茶博士讀出一句回憶。
+6. 完成 5 關，完成頁顯示該主題的總時間與總星數；按「下一站」去未完成的主題。
+7. 三個主題都完成後，全旅程完成頁顯示三站時間、全旅程總時間、45 星與回憶卡總數，可列印茶樓常客證。
 
 ## 長者友善設計
 

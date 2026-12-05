@@ -131,6 +131,20 @@
   var voices = [];
   var pendingStart = null;
 
+  var PRACTICE_STEPS = [
+    { pairId: 't01', decoys: ['t02', 't03'], titleKey: 'tutStepSame', coachKey: 'tutSameCoach', doneKey: 'tutSameDone' },
+    { pairId: 't07', decoys: ['t01', 't03'], titleKey: 'tutStepCat', coachKey: 'tutCatCoach', doneKey: 'tutCatDone' },
+    { pairId: 't14', decoys: ['t07', 't02'], titleKey: 'tutStepAssoc', coachKey: 'tutAssocCoach', doneKey: 'tutAssocDone' }
+  ];
+  var practice = {
+    step: 0,
+    first: null,
+    lock: false,
+    done: false,
+    wrong: 0,
+    targetPair: ''
+  };
+
   /* ---------------- 小工具 ---------------- */
   function $(id) { return document.getElementById(id); }
 
@@ -235,6 +249,14 @@
 
   function findPair(id) {
     for (var i = 0; i < state.pairs.length; i++) { if (state.pairs[i].id === id) return state.pairs[i]; }
+    return null;
+  }
+
+  function findThemePair(themeId, pairId) {
+    var theme = getTheme(themeId);
+    for (var i = 0; i < theme.pairs.length; i++) {
+      if (theme.pairs[i].id === pairId) return theme.pairs[i];
+    }
     return null;
   }
 
@@ -417,6 +439,7 @@
     else if (state.screen === 'album') renderAlbum();
     else if (state.screen === 'final') showFinal();
     else if (state.screen === 'campaign') showCampaignFinal();
+    else if (state.screen === 'tutorial') setupTutorialStep(practice.step);
   }
 
   /* ---------------- 音效與語音 ---------------- */
@@ -504,7 +527,7 @@
   /* ---------------- 畫面 ---------------- */
   function show(name) {
     state.screen = name;
-    var names = ['home', 'game', 'result', 'album', 'final', 'campaign'];
+    var names = ['home', 'tutorial', 'game', 'result', 'album', 'final', 'campaign'];
     for (var i = 0; i < names.length; i++) {
       var sec = $('screen-' + names[i]);
       if (sec) sec.classList.toggle('active', names[i] === name);
@@ -1286,6 +1309,199 @@
     el.tutNext.textContent = tutStep === 3 ? t('tutStart') : t('tutNext');
   }
 
+  /* ---------------- 互動教學練習局 ---------------- */
+  function setTutorialCoach(text) {
+    if (!el.tutCoachText) return;
+    el.tutCoachText.innerHTML = '<b>' + t('coachLabel') + '</b> ' + text;
+    announce(text);
+  }
+
+  function tutorialItems(spec) {
+    var target = findThemePair('teahouse', spec.pairId);
+    if (!target) return [];
+    var items = [
+      { pair: target.id, card: target.a },
+      { pair: target.id, card: target.b }
+    ];
+    for (var i = 0; i < spec.decoys.length; i++) {
+      var d = findThemePair('teahouse', spec.decoys[i]);
+      if (d) items.push({ pair: 'decoy-' + i, card: d.a });
+    }
+    return shuffle(items);
+  }
+
+  function renderTutorialBoard(spec) {
+    if (!el.tutBoard) return;
+    el.tutBoard.innerHTML = '';
+    var theme = getTheme('teahouse');
+    var cb = uiArt('cardback');
+    if (cb) {
+      el.tutBoard.style.setProperty('--cardback', 'url("' + cb + '")');
+      el.tutBoard.classList.add('has-cardback');
+    } else {
+      el.tutBoard.style.removeProperty('--cardback');
+      el.tutBoard.classList.remove('has-cardback');
+    }
+
+    var items = tutorialItems(spec);
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'card';
+        b.dataset.pair = item.pair;
+        b.dataset.name = tCard(item.card.name);
+        b.setAttribute('aria-label', t('unopenedCard'));
+
+        var artSrc = cardArt(item.card.name);
+        var iconHtml = artSrc
+          ? '<span class="icon has-img"><img src="' + artSrc + '" alt="" draggable="false"></span>'
+          : '<span class="icon">' + item.card.icon + '</span>';
+
+        b.innerHTML =
+          '<span class="card-inner">' +
+            '<span class="face back"><span class="kanji">' + theme.mark + '</span></span>' +
+            '<span class="face front">' + iconHtml + '<span class="name">' + tCard(item.card.name) + '</span></span>' +
+          '</span>';
+
+        var img = b.querySelector('.icon img');
+        if (img) {
+          img.addEventListener('error', function () {
+            var wrap = img.parentNode;
+            wrap.classList.remove('has-img');
+            wrap.textContent = item.card.icon;
+          });
+        }
+
+        b.addEventListener('click', function () { onTutorialCard(b); });
+        el.tutBoard.appendChild(b);
+      })(items[i]);
+    }
+  }
+
+  function updateTutorialUI() {
+    var spec = PRACTICE_STEPS[practice.step];
+    if (!spec) return;
+    el.tutProgress.textContent = t('tutStepLabel', { n: practice.step + 1 });
+
+    var titleKey = spec.titleKey;
+    var text = t(spec.coachKey);
+    if (practice.done) {
+      if (practice.step === 2) {
+        titleKey = 'tutFinishTitle';
+        text = t('tutFinishText');
+      } else {
+        text = t(spec.doneKey);
+      }
+    }
+    el.tutTitle.textContent = t(titleKey);
+    setTutorialCoach(text);
+
+    el.tutNextStepBtn.hidden = !(practice.done && practice.step < 2);
+    el.tutFinishBtn.hidden = !(practice.done && practice.step === 2);
+    el.tutHintBtn.hidden = practice.done;
+    if (practice.done) {
+      if (practice.step < 2) el.tutNextStepBtn.focus();
+      else el.tutFinishBtn.focus();
+    }
+  }
+
+  function setupTutorialStep(n) {
+    practice.step = Math.max(0, Math.min(2, n));
+    practice.first = null;
+    practice.lock = false;
+    practice.done = false;
+    practice.wrong = 0;
+    var spec = PRACTICE_STEPS[practice.step];
+    practice.targetPair = spec.pairId;
+    renderTutorialBoard(spec);
+    updateTutorialUI();
+  }
+
+  function startTutorial() {
+    practice.step = 0;
+    practice.first = null;
+    practice.lock = false;
+    practice.done = false;
+    practice.wrong = 0;
+    show('tutorial');
+    setupTutorialStep(0);
+    sfx('start');
+    try { el.tutBoard.focus({ preventScroll: true }); } catch (e) { el.tutBoard.focus(); }
+  }
+
+  function onTutorialCard(card) {
+    if (practice.lock || practice.done) return;
+    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    card.classList.add('flipped');
+    card.setAttribute('aria-label', t('cardOpened', { name: card.dataset.name }));
+    sfx('flip');
+
+    if (!practice.first) {
+      practice.first = card;
+      announce(t('flipAnnounce', { name: card.dataset.name }));
+      return;
+    }
+
+    var a = practice.first;
+    var b = card;
+    practice.first = null;
+    practice.lock = true;
+
+    if (a.dataset.pair === practice.targetPair && b.dataset.pair === practice.targetPair) {
+      setTimeout(function () { tutorialMatched(a, b); }, AUTOTEST ? 5 : 420);
+    } else {
+      setTimeout(function () { tutorialMismatch(a, b); }, AUTOTEST ? 20 : 800);
+    }
+  }
+
+  function tutorialMatched(a, b) {
+    a.classList.add('matched');
+    b.classList.add('matched');
+    a.setAttribute('aria-label', t('cardMatched', { name: a.dataset.name }));
+    b.setAttribute('aria-label', t('cardMatched', { name: b.dataset.name }));
+    practice.done = true;
+    practice.lock = true;
+    sfx('match');
+    updateTutorialUI();
+    if (practice.step === 2) sfx('win');
+  }
+
+  function tutorialMismatch(a, b) {
+    a.classList.remove('flipped');
+    b.classList.remove('flipped');
+    a.setAttribute('aria-label', t('unopenedCard'));
+    b.setAttribute('aria-label', t('unopenedCard'));
+    practice.first = null;
+    practice.lock = false;
+    practice.wrong++;
+    sfx('miss');
+    setTutorialCoach(t('tutWrong'));
+    if (practice.wrong >= 2) {
+      setTimeout(function () { tutorialHint(); }, 250);
+    }
+  }
+
+  function tutorialHint() {
+    if (practice.done) return;
+    var cards = el.tutBoard.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].dataset.pair === practice.targetPair) cards[i].classList.add('hint-glow');
+    }
+    sfx('hint');
+    setTutorialCoach(t('tutHintText'));
+  }
+
+  function tutorialNext() {
+    if (!practice.done || practice.step >= 2) return;
+    setupTutorialStep(practice.step + 1);
+    try { el.tutBoard.focus({ preventScroll: true }); } catch (e) { el.tutBoard.focus(); }
+  }
+
+  function tutorialFinish() {
+    requestStart(1, state.theme);
+  }
+
   /* ---------------- 綁定 ---------------- */
   function bind() {
     el.startBtn.addEventListener('click', function () { requestStart(1, state.theme); });
@@ -1293,11 +1509,14 @@
       requestStart(state.save.levels[state.theme] || 1, state.theme);
     });
     el.howBtn.addEventListener('click', function () {
-      showTutStep(1);
-      openModal('modal-tutorial');
+      startTutorial();
     });
     el.albumBtn.addEventListener('click', renderAlbum);
     el.settingsBtn.addEventListener('click', openSettings);
+    el.tutHintBtn.addEventListener('click', tutorialHint);
+    el.tutNextStepBtn.addEventListener('click', tutorialNext);
+    el.tutFinishBtn.addEventListener('click', tutorialFinish);
+    el.tutExitBtn.addEventListener('click', goHome);
     if (el.langSwitch) {
       el.langSwitch.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('[data-lang]') : null;
@@ -1697,6 +1916,8 @@
       requestStart(1, 'teahouse');
       setTimeout(confirmQuick, 600);
     } else if (d === 'tutorial') {
+      startTutorial();
+    } else if (d === 'tutorial-help') {
       showTutStep(1);
       openModal('modal-tutorial');
     } else if (d === 'duo') {
@@ -1792,6 +2013,14 @@
     el.tutPrev = $('tutPrev');
     el.tutNext = $('tutNext');
     el.tutDots = $('tutDots');
+    el.tutBoard = $('tutorialBoard');
+    el.tutTitle = $('tutTitle');
+    el.tutProgress = $('tutProgress');
+    el.tutCoachText = $('tutCoachText');
+    el.tutHintBtn = $('tutHintBtn');
+    el.tutNextStepBtn = $('tutNextStepBtn');
+    el.tutFinishBtn = $('tutFinishBtn');
+    el.tutExitBtn = $('tutExitBtn');
     el.pauseResume = $('pauseResume');
     el.pauseRestart = $('pauseRestart');
     el.pauseHome = $('pauseHome');

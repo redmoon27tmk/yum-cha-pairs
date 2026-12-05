@@ -9,3 +9,6 @@ desktop.ini
 # Python cache
 __pycache__/
 *.pyc
+
+# 本機解壓的交付資料夾（不提交）
+一盅兩件_可玩原型_*/

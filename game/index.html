@@ -63,6 +63,30 @@
       </div>
     </section>
 
+    <!-- ============ 互動教學練習局 ============ -->
+    <section class="screen" id="screen-tutorial">
+      <div class="tutorial">
+        <p class="kicker" data-i18n="tutPracticeKicker">練習局 · 唔計分、唔計時</p>
+        <h2 class="result-title" id="tutTitle" data-i18n="tutPracticeTitle">試一局，識玩先開始</h2>
+        <p class="tut-note" data-i18n="tutPracticeNote">唔會影響進度、星數或總時間。</p>
+        <p class="tut-progress" id="tutProgress">第 1 / 3 步</p>
+
+        <div class="board tutorial-board" id="tutorialBoard" role="group" aria-label="教學練習卡牌" data-i18n-aria="tutBoardAria" tabindex="-1"></div>
+
+        <div class="coach tut-coach">
+          <span class="coach-avatar" aria-hidden="true">🧑‍🍳</span>
+          <p id="tutCoachText" aria-live="polite"><b>茶博士：</b>點兩張有關係嘅卡。</p>
+        </div>
+
+        <div class="tutorial-actions">
+          <button class="ghost" id="tutHintBtn" type="button" data-i18n="tutHintBtn">提示</button>
+          <button class="primary small" id="tutNextStepBtn" type="button" hidden data-i18n="tutNextStep">下一步</button>
+          <button class="primary small" id="tutFinishBtn" type="button" hidden data-i18n="tutStartGame">開始遊戲</button>
+          <button class="ghost" id="tutExitBtn" type="button" data-i18n="tutExit">返主頁</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ 遊戲 ============ -->
     <section class="screen" id="screen-game">
       <div class="game">
