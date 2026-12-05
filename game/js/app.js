@@ -7,7 +7,8 @@
 
   var DATA = window.YC_DATA;
   var THEMES = DATA.themes;
-  var SAVE_KEY = 'yumcha.v1';
+  var SAVE_KEY = 'yumcha.v2';
+  var LEGACY_SAVE_KEY = 'yumcha.v1';
   var AUTOTEST = /[?&]autotest=1/.test(window.location.search);
 
   /* ---------------- 語言 ---------------- */
@@ -115,6 +116,10 @@
       theme: 'teahouse',
       levels: { teahouse: 1, market: 1, park: 1 },
       totals: { teahouse: 0, market: 0, park: 0 },
+      campaign: {
+        firstClear: { teahouse: null, market: null, park: null },
+        best: { teahouse: null, market: null, park: null }
+      },
       stars: {},
       album: []
     }
@@ -162,6 +167,72 @@
     return THEMES[0];
   }
 
+  function emptyCampaign() {
+    return {
+      firstClear: { teahouse: null, market: null, park: null },
+      best: { teahouse: null, market: null, park: null }
+    };
+  }
+
+  function hasAllStars(themeId, stars) {
+    for (var i = 1; i <= 5; i++) {
+      if (!stars || !stars[themeId + '-' + i]) return false;
+    }
+    return true;
+  }
+
+  function normalizeCampaign(raw, save) {
+    var c = emptyCampaign();
+    for (var i = 0; i < THEMES.length; i++) {
+      var id = THEMES[i].id;
+      if (raw && raw.firstClear && raw.firstClear[id] !== null && typeof raw.firstClear[id] !== 'undefined') {
+        var n = Number(raw.firstClear[id]);
+        if (isFinite(n)) c.firstClear[id] = Math.max(0, n);
+      }
+      if (raw && raw.best && raw.best[id] !== null && typeof raw.best[id] !== 'undefined') {
+        var b = Number(raw.best[id]);
+        if (isFinite(b)) c.best[id] = Math.max(0, b);
+      }
+      // 舊存檔：五關全三星、又有總時間，就當作已首次通關
+      if (c.firstClear[id] === null && hasAllStars(id, save.stars) && Number(save.totals[id]) > 0) {
+        c.firstClear[id] = Number(save.totals[id]);
+        c.best[id] = Number(save.totals[id]);
+      }
+    }
+    return c;
+  }
+
+  function campaignComplete() {
+    for (var i = 0; i < THEMES.length; i++) {
+      if (state.save.campaign.firstClear[THEMES[i].id] === null) return false;
+    }
+    return true;
+  }
+
+  function campaignNextTheme() {
+    for (var i = 0; i < THEMES.length; i++) {
+      if (state.save.campaign.firstClear[THEMES[i].id] === null) return THEMES[i].id;
+    }
+    return null;
+  }
+
+  function campaignTotalSeconds() {
+    var sum = 0;
+    for (var i = 0; i < THEMES.length; i++) {
+      var v = state.save.campaign.firstClear[THEMES[i].id];
+      if (v !== null) sum += Number(v) || 0;
+    }
+    return sum;
+  }
+
+  function campaignStarsTotal() {
+    var sum = 0;
+    for (var k in state.save.stars) {
+      if (Object.prototype.hasOwnProperty.call(state.save.stars, k)) sum += Number(state.save.stars[k]) || 0;
+    }
+    return sum;
+  }
+
   function findPair(id) {
     for (var i = 0; i < state.pairs.length; i++) { if (state.pairs[i].id === id) return state.pairs[i]; }
     return null;
@@ -200,12 +271,14 @@
       theme: 'teahouse',
       levels: { teahouse: 1, market: 1, park: 1 },
       totals: { teahouse: 0, market: 0, park: 0 },
+      campaign: emptyCampaign(),
       stars: {},
       album: [],
       settings: null
     };
+    var loadedCampaign = null;
     try {
-      var raw = localStorage.getItem(SAVE_KEY);
+      var raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
       if (raw) {
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
@@ -226,11 +299,13 @@
               s.totals[tid] = Math.max(0, Number(o.totals[tid]) || 0);
             }
           }
+          if (o.campaign) loadedCampaign = o.campaign;
           if (o.settings) s.settings = o.settings;
         }
       }
     } catch (e) { /* 私隱模式：照玩，不存檔 */ }
 
+    s.campaign = normalizeCampaign(loadedCampaign, s);
     state.save = s;
     state.theme = s.theme;
     state.totalSeconds = s.totals[s.theme] || 0;
@@ -248,9 +323,11 @@
     state.save.settings = state.settings;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
+        version: 2,
         theme: state.save.theme,
         levels: state.save.levels,
         totals: state.save.totals,
+        campaign: state.save.campaign,
         stars: state.save.stars,
         album: state.save.album,
         settings: state.settings
@@ -339,6 +416,7 @@
     else if (state.screen === 'result') renderResult(state.elapsed);
     else if (state.screen === 'album') renderAlbum();
     else if (state.screen === 'final') showFinal();
+    else if (state.screen === 'campaign') showCampaignFinal();
   }
 
   /* ---------------- 音效與語音 ---------------- */
@@ -426,7 +504,7 @@
   /* ---------------- 畫面 ---------------- */
   function show(name) {
     state.screen = name;
-    var names = ['home', 'game', 'result', 'album', 'final'];
+    var names = ['home', 'game', 'result', 'album', 'final', 'campaign'];
     for (var i = 0; i < names.length; i++) {
       var sec = $('screen-' + names[i]);
       if (sec) sec.classList.toggle('active', names[i] === name);
@@ -488,20 +566,56 @@
   }
 
   /* ---------------- 首頁 ---------------- */
+  function themeProgress(id) {
+    if (state.save.campaign.firstClear[id] !== null) return 5;
+    var next = state.save.levels[id] || 1;
+    return Math.max(0, Math.min(4, next - 1));
+  }
+
+  function renderJourney() {
+    if (!el.journey) return;
+    var next = campaignNextTheme();
+    var labels = [t('journeyMorning'), t('journeyNoon'), t('journeyEvening')];
+    var html = '';
+    for (var i = 0; i < THEMES.length; i++) {
+      var id = THEMES[i].id;
+      var done = state.save.campaign.firstClear[id] !== null;
+      var isNext = id === next;
+      var prog = themeProgress(id);
+      var cls = 'j-stop' + (done ? ' done' : '') + (isNext ? ' next' : '');
+      var mark = done ? '✓' : (currentLang() === 'en' ? String(i + 1) : labels[i]);
+      var sub = done
+        ? fmtClock(state.save.campaign.firstClear[id])
+        : t('journeyProgress', { done: prog, total: 5 });
+      var subText = currentLang() === 'en' ? labels[i] + ' · ' + sub : sub;
+      html += '<div class="' + cls + '">' +
+        '<div class="j-dot" aria-hidden="true">' + mark + '</div>' +
+        '<div class="j-meta"><b>' + tTheme(id) + '</b><small>' + subText + '</small></div>' +
+        '</div>';
+    }
+    el.journey.innerHTML = html;
+  }
+
   function renderHome() {
     if (!el.themeRow) return;
+    var nextTheme = campaignNextTheme();
     el.themeRow.innerHTML = '';
     for (var i = 0; i < THEMES.length; i++) {
       (function (t) {
+        var done = state.save.campaign.firstClear[t.id] !== null;
+        var isNext = t.id === nextTheme;
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'theme' + (state.theme === t.id ? ' active' : '');
+        b.className = 'theme' + (state.theme === t.id ? ' active' : '') +
+          (done ? ' done' : '') + (isNext ? ' next' : '');
         b.setAttribute('aria-pressed', state.theme === t.id ? 'true' : 'false');
         var themeSrc = themeArt(t.id);
         var iconHtml = themeSrc
           ? '<img class="t-img" src="' + themeSrc + '" alt="" draggable="false">'
           : '<span class="t-emoji" aria-hidden="true">' + t.icon + '</span>';
-        b.innerHTML = iconHtml + '<b>' + tTheme(t.id) + '</b>';
+        var prog = themeProgress(t.id);
+        b.innerHTML = iconHtml + '<b>' + tTheme(t.id) + '</b>' +
+          '<span class="theme-progress">' + (done ? '✓ ' : '') + prog + '/5</span>';
         var timg = b.querySelector('.t-img');
         if (timg) {
           timg.addEventListener('error', function () {
@@ -520,13 +634,21 @@
       })(THEMES[i]);
     }
 
+    renderJourney();
+
     var nextLevel = state.save.levels[state.theme] || 1;
     var canContinue = nextLevel > 1;
     el.continueBtn.hidden = !canContinue;
     if (el.continueDot) el.continueDot.hidden = !canContinue;
 
-    var lv = LEVELS[0];
-    el.homeFoot.textContent = t('homeFoot', { level: 1, pairs: lv.pairs });
+    if (!nextTheme) {
+      el.homeFoot.textContent = t('campaignDoneFoot', { time: fmtClock(campaignTotalSeconds()) });
+    } else {
+      el.homeFoot.textContent = t('campaignNextFoot', {
+        theme: tTheme(nextTheme),
+        level: state.save.levels[nextTheme] || 1
+      });
+    }
     show('home');
   }
 
@@ -903,6 +1025,13 @@
 
     state.save.theme = state.theme;
     state.save.levels[state.theme] = Math.min(5, state.level + 1);
+    if (state.level === 5) {
+      var camp = state.save.campaign;
+      if (camp.firstClear[state.theme] === null) camp.firstClear[state.theme] = state.totalSeconds;
+      if (camp.best[state.theme] === null || state.totalSeconds < camp.best[state.theme]) {
+        camp.best[state.theme] = state.totalSeconds;
+      }
+    }
     persist();
 
     renderResult(secs);
@@ -940,7 +1069,7 @@
     var last = state.levelMemory[state.levelMemory.length - 1];
     el.memoryQuote.textContent = quote(last ? tMemory(last) : t('memoryDefault'));
 
-    el.nextBtn.textContent = t(state.level < 5 ? 'next' : 'done');
+    el.nextBtn.textContent = t(state.level < 5 ? 'next' : (campaignComplete() ? 'campaignComplete' : 'done'));
   }
 
   function repeatChar(ch, n) {
@@ -961,7 +1090,40 @@
     el.finalTimeValue.textContent = fmtClock(state.totalSeconds);
     el.finalStars.textContent = '★ ' + sum + ' / 15';
     el.finalStars.setAttribute('aria-label', t('finalStarsAria') + ' ' + sum + ' / 15');
+    var next = campaignNextTheme();
+    if (next) {
+      el.nextStationBtn.hidden = false;
+      el.nextStationBtn.textContent = t('nextStation', { theme: tTheme(next) });
+    } else {
+      el.nextStationBtn.hidden = false;
+      el.nextStationBtn.textContent = t('finishJourney');
+    }
     show('final');
+    sfx('win');
+  }
+
+  function campaignDateText() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+
+  function showCampaignFinal() {
+    var rows = '';
+    for (var i = 0; i < THEMES.length; i++) {
+      var id = THEMES[i].id;
+      rows += '<div class="j-row"><span>' + tTheme(id) + '</span><b>' +
+        fmtClock(state.save.campaign.firstClear[id] || 0) + '</b></div>';
+    }
+    el.journeySummary.innerHTML = rows;
+    el.campaignTotal.textContent = fmtClock(campaignTotalSeconds());
+    el.campaignDate.textContent = campaignDateText();
+    var sum = campaignStarsTotal();
+    el.campaignStars.textContent = '★ ' + sum + ' / 45';
+    el.campaignStars.setAttribute('aria-label', t('campaignStarsAria') + ' ' + sum + ' / 45');
+    el.campaignAlbum.textContent = t('campaignAlbum', { n: state.save.album.length });
+    show('campaign');
     sfx('win');
   }
 
@@ -1173,7 +1335,13 @@
 
     el.nextBtn.addEventListener('click', function () {
       if (state.level < 5) startGame(state.level + 1, state.theme);
+      else if (campaignComplete()) showCampaignFinal();
       else showFinal();
+    });
+    el.nextStationBtn.addEventListener('click', function () {
+      var next = campaignNextTheme();
+      if (next) startGame(state.save.levels[next] || 1, next);
+      else showCampaignFinal();
     });
     el.replayBtn.addEventListener('click', function () { startGame(state.level, state.theme); });
     el.homeBtn2.addEventListener('click', goHome);
@@ -1186,6 +1354,22 @@
       startGame(1, state.theme);
     });
     el.finalHome.addEventListener('click', goHome);
+
+    el.campaignAlbumBtn.addEventListener('click', renderAlbum);
+    el.campaignHome.addEventListener('click', goHome);
+    el.campaignAgain.addEventListener('click', function () {
+      state.save.campaign = emptyCampaign();
+      state.save.levels = { teahouse: 1, market: 1, park: 1 };
+      state.save.totals = { teahouse: 0, market: 0, park: 0 };
+      state.save.stars = {};
+      state.theme = 'teahouse';
+      state.save.theme = 'teahouse';
+      persist();
+      startGame(1, 'teahouse');
+    });
+    el.printCertBtn.addEventListener('click', function () {
+      window.print();
+    });
 
     el.settingsClose.addEventListener('click', closeSettings);
 
@@ -1343,7 +1527,7 @@
       var finalOk = false;
       if (state.screen === 'result' && state.level === 5) {
         el.nextBtn.click();
-        finalOk = state.screen === 'final';
+        finalOk = state.screen === 'final' || state.screen === 'campaign';
       }
       var pass = report.length === 15 && report.every(function (r) { return r.ok; }) && finalOk && interactionOk;
       var lines = report.map(function (r) {
@@ -1477,6 +1661,34 @@
       renderAlbum();
     } else if (d === 'final') {
       showFinal();
+    } else if (d === 'campaign') {
+      state.save.campaign = {
+        firstClear: { teahouse: 492, market: 700, park: 446 },
+        best: { teahouse: 492, market: 700, park: 446 }
+      };
+      var demoStars = {};
+      var demoAlbum = [];
+      for (var dt = 0; dt < THEMES.length; dt++) {
+        for (var dl = 1; dl <= 5; dl++) demoStars[THEMES[dt].id + '-' + dl] = 3;
+        for (var dp = 0; dp < 10 && dp < THEMES[dt].pairs.length; dp++) {
+          demoAlbum.push(THEMES[dt].pairs[dp].id);
+        }
+      }
+      state.save.stars = demoStars;
+      state.save.album = demoAlbum;
+      showCampaignFinal();
+    } else if (d === 'journey') {
+      state.save.campaign = {
+        firstClear: { teahouse: 492, market: null, park: null },
+        best: { teahouse: 492, market: null, park: null }
+      };
+      state.save.levels = { teahouse: 5, market: 3, park: 1 };
+      state.save.stars = {
+        'teahouse-1': 3, 'teahouse-2': 3, 'teahouse-3': 2,
+        'teahouse-4': 2, 'teahouse-5': 3
+      };
+      state.theme = 'market';
+      renderHome();
     } else if (d === 'settings') {
       openSettings();
     } else if (d === 'quick') {
@@ -1503,6 +1715,7 @@
   /* ---------------- 初始化 ---------------- */
   function cacheEl() {
     el.themeRow = $('themeRow');
+    el.journey = $('journey');
     el.homeFoot = $('homeFoot');
     el.langSwitch = $('langSwitch');
     el.startBtn = $('startBtn');
@@ -1544,9 +1757,20 @@
     el.finalCount = $('finalCount');
     el.finalTimeValue = $('finalTimeValue');
     el.finalStars = $('finalStars');
+    el.nextStationBtn = $('nextStationBtn');
     el.finalAlbum = $('finalAlbum');
     el.finalAgain = $('finalAgain');
     el.finalHome = $('finalHome');
+
+    el.journeySummary = $('journeySummary');
+    el.campaignTotal = $('campaignTotal');
+    el.campaignDate = $('campaignDate');
+    el.campaignStars = $('campaignStars');
+    el.campaignAlbum = $('campaignAlbum');
+    el.campaignAlbumBtn = $('campaignAlbumBtn');
+    el.printCertBtn = $('printCertBtn');
+    el.campaignAgain = $('campaignAgain');
+    el.campaignHome = $('campaignHome');
 
     el.modalSettings = $('modal-settings');
     el.modalTutorial = $('modal-tutorial');

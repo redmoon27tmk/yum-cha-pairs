@@ -708,3 +708,144 @@ html.rm *,html.rm *::before,html.rm *::after{
   html.fs-large .result .primary{height:2.9rem;font-size:1rem;}
   html.fs-large .result .ghost{font-size:.8rem;}
 }
+
+/* =========================================================
+   茶樓一日：首頁旅程 + 全旅程完成頁
+   ========================================================= */
+.journey{
+  position:relative;display:flex;gap:.2rem;width:100%;max-width:38rem;
+  margin:0;padding:0 .1rem;
+}
+.journey::before{display:none;}
+.j-stop{
+  position:relative;z-index:1;flex:1;display:flex;flex-direction:row;
+  align-items:center;justify-content:center;gap:.35rem;min-width:0;
+}
+.j-dot{
+  width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);border:.14rem solid var(--line);color:var(--muted);
+  font-size:.78rem;font-weight:700;flex:0 0 auto;
+}
+.j-stop.done .j-dot{background:var(--green);border-color:var(--green);color:#fff;}
+.j-stop.next .j-dot{border-color:var(--gold);box-shadow:0 0 0 .18rem rgba(224,174,79,.22);}
+.j-meta{display:flex;flex-direction:column;line-height:1.1;min-width:0;}
+.j-meta b{font-size:.88rem;letter-spacing:.03em;color:var(--ink);white-space:nowrap;}
+.j-meta small{font-size:.68rem;color:var(--muted);white-space:nowrap;}
+.j-stop.next .j-meta b,.j-stop.done .j-meta b{color:var(--green);}
+.j-stop.done .j-meta small{color:var(--green);font-variant-numeric:tabular-nums;}
+
+.campaign-final{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:.45rem;padding:1rem 0 2rem;
+}
+.campaign-lead{margin:0;font-size:1.1rem;color:var(--muted);}
+.cert-label{
+  margin:.35rem 0 0;font-size:.8rem;letter-spacing:.18em;color:var(--gold);
+  border-bottom:.1rem dashed var(--line);padding-bottom:.15rem;
+}
+.journey-summary{width:100%;max-width:25rem;margin:.1rem auto .15rem;}
+.j-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  padding:.3rem .45rem;border-bottom:.08rem dashed #E0D0B4;font-size:1.05rem;
+}
+.j-row:last-child{border-bottom:0;}
+.j-row span{color:var(--muted);}
+.j-row b{font-size:1.15rem;color:var(--green);font-variant-numeric:tabular-nums;}
+.campaign-date{margin:0;font-size:.85rem;color:var(--muted);}
+.grand-total{display:flex;align-items:baseline;gap:.5rem;margin:.2rem 0 .1rem;}
+.grand-total span{font-size:.95rem;color:var(--muted);}
+.grand-total b{font-size:1.9rem;color:var(--green);font-variant-numeric:tabular-nums;}
+.campaign-album{margin:0;font-size:.95rem;color:var(--muted);}
+#screen-campaign .stars{font-size:2rem;margin:.1rem 0;}
+#screen-campaign .primary,#screen-campaign .secondary{max-width:24rem;}
+
+@media (max-width:600px){
+  .journey{gap:.15rem;padding:0;}
+  .journey::before{left:12%;right:12%;top:.95rem;}
+  .j-dot{width:1.9rem;height:1.9rem;font-size:.72rem;}
+  .j-meta b{font-size:.78rem;}
+  .j-meta small{font-size:.62rem;}
+  .campaign-final{gap:.3rem;padding:.3rem 0 .7rem;justify-content:center;}
+  .campaign-lead{font-size:.92rem;}
+  .cert-label{font-size:.7rem;}
+  .j-row{font-size:.88rem;padding:.25rem .3rem;}
+  .j-row b{font-size:.95rem;}
+  .grand-total b{font-size:1.55rem;}
+  .campaign-album{font-size:.82rem;}
+  #screen-campaign .stars{font-size:1.6rem;}
+  #screen-campaign .primary,#screen-campaign .secondary{max-width:100%;}
+}
+
+/* 列印「茶樓常客證」 */
+@media print{
+  @page{size:A4 portrait;margin:14mm;}
+  body{background:#fff !important;color:#000;}
+  .topbar,.lang-switch,.modal,.sr-only{display:none !important;}
+  .stage{max-width:none;padding:0;min-height:0;}
+  .screen{display:none !important;}
+  #screen-campaign{display:block !important;}
+  #screen-campaign .campaign-final{
+    display:flex !important;min-height:0;padding:0;gap:.5rem;
+    border:.18rem solid #2B2622;border-radius:1.2rem;padding:1.2rem;
+  }
+  #screen-campaign .primary,
+  #screen-campaign .secondary,
+  #screen-campaign .sub-actions{display:none !important;}
+  #screen-campaign .result-title{font-size:2rem;}
+  #screen-campaign .kicker{font-size:.85rem;}
+  #screen-campaign .journey-summary{max-width:22rem;}
+  #screen-campaign .grand-total b{font-size:2rem;}
+  #screen-campaign .campaign-date{display:block;}
+}
+
+.theme-progress{
+  font-size:.78rem;color:var(--muted);letter-spacing:.04em;
+  margin-top:.05rem;
+}
+.theme.done .theme-progress{color:var(--green);}
+.theme.next{border-color:var(--gold);}
+.theme.next::before{
+  content:"下一站";position:absolute;top:-.55rem;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:#2B2622;font-size:.65rem;font-weight:700;
+  padding:.12rem .45rem;border-radius:999px;white-space:nowrap;
+}
+html[lang="en"] .theme.next::before{content:"NEXT";}
+
+/* 桌面矮螢幕：加入旅程後仍然要見到「開始遊戲」、連結與底部資訊 */
+@media (min-width: 601px) and (max-height: 800px){
+  html:not(.fs-large) .home{gap:.75rem;padding:.2rem 0 .5rem;}
+  html:not(.fs-large) .basket{width:6.6rem;height:6.6rem;}
+  html:not(.fs-large) h1{font-size:2.85rem;margin-top:.4rem;}
+  html:not(.fs-large) .theme{padding:.65rem .35rem .55rem;}
+  html:not(.fs-large) .theme .t-img{width:2.4rem;height:2.4rem;}
+  html:not(.fs-large) .theme b{font-size:1.25rem;}
+  html:not(.fs-large) .primary{height:4.4rem;font-size:1.55rem;}
+  html:not(.fs-large) .home-foot{font-size:.9rem;}
+
+  html.fs-large .home{gap:.45rem;padding:.2rem 0 .5rem;}
+  html.fs-large .basket{width:5.4rem;height:5.4rem;}
+  html.fs-large h1{font-size:2.5rem;}
+  html.fs-large .theme{padding:.45rem .3rem .4rem;}
+  html.fs-large .theme .t-img{width:2.2rem;height:2.2rem;}
+  html.fs-large .theme b{font-size:1.05rem;}
+  html.fs-large .theme-progress{font-size:.68rem;}
+  html.fs-large .primary{height:4rem;font-size:1.4rem;}
+  html.fs-large .home-foot{font-size:.85rem;}
+}
+
+/* 125% 字級 + 矮桌面：全旅程完成頁要完整見到列印與返回 */
+@media (min-width: 601px) and (max-height: 800px){
+  html.fs-large #screen-campaign .campaign-final{
+    gap:.2rem;padding:.2rem 0 .4rem;justify-content:flex-start;
+  }
+  html.fs-large #screen-campaign .campaign-lead{font-size:.9rem;}
+  html.fs-large #screen-campaign .cert-label{font-size:.7rem;}
+  html.fs-large #screen-campaign .j-row{font-size:.9rem;padding:.15rem .3rem;}
+  html.fs-large #screen-campaign .j-row b{font-size:1rem;}
+  html.fs-large #screen-campaign .campaign-date{font-size:.75rem;}
+  html.fs-large #screen-campaign .grand-total b{font-size:1.6rem;}
+  html.fs-large #screen-campaign .stars{font-size:1.5rem;}
+  html.fs-large #screen-campaign .campaign-album{font-size:.85rem;}
+  html.fs-large #screen-campaign .primary,
+  html.fs-large #screen-campaign .secondary{height:3.6rem;font-size:1.25rem;}
+}

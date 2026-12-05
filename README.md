@@ -16,14 +16,14 @@
 翻開兩張卡，找出相同、同類或相襯的一對；每配對成功，點心紙蓋一個印，茶博士送上一次舊時回憶。沒有倒數、沒有紅色錯誤、沒有「輸」；可以慢慢玩，也可以兩個人搭枱。
 
 <p align="center">
-  <img src="game/screenshots/i18n/home-zh-Hant.webp" width="280" alt="首頁">
-  <img src="game/screenshots/timer/game-1024.webp" width="280" alt="遊戲畫面與總計時">
-  <img src="game/screenshots/timer/final-1024.webp" width="280" alt="完成畫面與總時間">
+  <img src="game/screenshots/campaign/journey-1024.webp" width="280" alt="茶樓一日旅程">
+  <img src="game/screenshots/timer/game-1024.webp" width="280" alt="遊戲畫面與本關計時">
+  <img src="game/screenshots/campaign/campaign-1024.webp" width="280" alt="全旅程完成頁與茶樓常客證">
 </p>
 
 <p align="center">
-  <img src="game/screenshots/mobile/home-390.webp" width="240" alt="手機首頁">
-  <img src="game/screenshots/timer/mobile-game-390.webp" width="240" alt="手機遊戲畫面">
+  <img src="game/screenshots/campaign/mobile-journey-390.webp" width="240" alt="手機旅程帶">
+  <img src="game/screenshots/campaign/mobile-campaign-390.webp" width="240" alt="手機全旅程完成頁">
   <img src="game/screenshots/i18n/home-en.webp" width="240" alt="英文版首頁">
 </p>
 
@@ -37,16 +37,20 @@
 | [`game/README.md`](game/README.md) | 遊戲完整說明、玩法、專案結構 |
 | [`設計企劃.md`](設計企劃.md) | 設計理念、玩法、評審得分點、14 日路線圖 |
 | [`ui-mockup.html`](ui-mockup.html) | 早期 UI 互動 mockup |
-| [`game/TEST-REPORT.md`](game/TEST-REPORT.md) | 自動流程、離線、三語、手機、計時測試報告 |
+| [`game/TEST-REPORT.md`](game/TEST-REPORT.md) | 自動流程、離線、三語、手機、計時、茶樓一日測試報告 |
 | [`game/art/`](game/art/) | 插畫風格、prompt、清單與轉檔工具 |
 
 ## 遊戲特色
 
 | 功能 | 說明 |
 |---|---|
-| 3 個主題 | 茶樓、街市、公園；每個主題 5 關 |
+| 茶樓一日 | 主頁「朝茶樓 → 晝街市 → 暮公園」旅程帶；每站 `n/5`，完成站顯示首次通關時間 |
+| 3 個主題 | 茶樓、街市、公園；每個主題 5 關；可自由選，不硬鎖 |
 | 3 種配對 | 相同、同類、相襯；第 4、5 關混合 |
 | 49 組配對 | 59 張卡牌插畫，全部 WebP |
+| 全旅程總時間 | 三個主題首次通關時間相加；重玩不令總時間變長 |
+| 下一站 | 完成主題後直接帶你去下一個未完成主題 |
+| 茶樓常客證 | 全旅程完成頁可列印，附日期、三站時間與總時間 |
 | 點心紙 | 配對成功蓋印，完成一關變成一張點心紙 |
 | 茶博士 | 三層提示；連續錯 2 次自動出手；不扣分 |
 | 回憶相簿 | 只顯示文字印章、卡名與回憶，不載入插畫 |
@@ -95,7 +99,7 @@ xdg-open game/index.html
 
 ## 玩法
 
-1. 選主題（茶樓／街市／公園）。
+1. 由茶樓開始；主頁旅程帶顯示朝、晝、暮三站，三個主題仍可自由選。
 2. 按「開始遊戲」，入場前可揀字級與高對比。
 3. 點兩張卡配對：
    - 相同 → 第 1 關
@@ -103,7 +107,8 @@ xdg-open game/index.html
    - 相襯 → 第 3 關
    - 混合 → 第 4、5 關
 4. 配對成功，點心紙蓋印，茶博士讀出一句回憶。
-5. 完成 5 關，完成頁顯示該主題的總時間與總星數。
+5. 完成 5 關，完成頁顯示該主題的總時間與總星數；按「下一站」去未完成的主題。
+6. 三個主題都完成後，全旅程完成頁顯示三站時間、全旅程總時間、45 星與回憶卡總數，可列印茶樓常客證。
 
 ## 長者友善設計
 
@@ -182,7 +187,8 @@ game/index.html?autotest=1&lang=zh-Hans
 ## 已知限制
 
 - 語音用瀏覽器 `speechSynthesis`；系統沒有粵語／英文聲時會靜音。
-- 總時間是每個主題 5 關一個總數，不是三個主題合共一個大總數。
+- 全旅程總時間只計三個主題的**首次通關**；重玩另存最佳時間，不會令總時間變長。
+- 遊戲中右上角仍顯示本主題總時間；全旅程總數在完成頁與主頁底部顯示。
 - 手機版只針對直向；橫向會沿用桌面／平板版面。
 - 英文翻譯未經母語者校對；簡體版保留香港粵語口語。
 - 沒有後端、帳號、雲端同步；所有進度只存在本機 `localStorage`。
@@ -206,6 +212,3 @@ game/index.html?autotest=1&lang=zh-Hans
 ---
 
 為香港長者而設 · 2026 · 最後更新 2026-11-19
-
-
-

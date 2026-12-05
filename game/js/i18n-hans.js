@@ -1,4 +1,4 @@
-﻿/* 一盅兩件 — 簡體中文（OpenCC t2s 生成，請勿手改） */
+/* 一盅兩件 — 簡體中文（OpenCC t2s 生成，請勿手改） */
 window.YC_I18N_HANS = {
   "ui": {
     "appTitle": "一盅两件 · 长者卡牌配对",
@@ -55,6 +55,28 @@ window.YC_I18N_HANS = {
     "done": "完成",
     "replay": "再玩一次",
     "home": "返首页",
+    "journeyAria": "茶楼一日进度",
+    "journeyMorning": "朝",
+    "journeyNoon": "昼",
+    "journeyEvening": "暮",
+    "journeyNext": "下一站",
+    "journeyDone": "完成",
+    "journeyProgress": "{done}/{total} 关",
+    "campaignNextFoot": "下一站：{theme} · 第 {level} 关",
+    "campaignDoneFoot": "茶楼一日完成 · 全旅程 {time}",
+    "campaignKicker": "茶楼一日",
+    "campaignTitle": "由朝早，饮到黄昏。",
+    "campaignLead": "你行完茶楼、街市、公园。",
+    "campaignSummary": "三个地方，三种心情。",
+    "grandTotal": "全旅程总时间",
+    "nextStation": "下一站：{theme}",
+    "finishJourney": "完成旅程",
+    "campaignComplete": "全旅程完成",
+    "printCertificate": "打印茶楼常客证",
+    "certificateTitle": "茶楼常客证",
+    "certificateDate": "日期",
+    "campaignAlbum": "你收集了 {n} 张回忆卡。",
+    "campaignStarsAria": "全旅程总星数",
     "albumTitle": "回忆相簿",
     "albumSub": "已收集 {n} / {total} 张",
     "albumEmpty": "仲未有回忆卡，玩一局啦。",
@@ -280,4 +302,3 @@ window.YC_I18N_HANS = {
   I.memories['zh-Hans'] = H.memories;
   I.hints['zh-Hans'] = H.hints;
 })();
-

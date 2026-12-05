@@ -1,4 +1,4 @@
-﻿/* 一盅兩件 — 介面語言
+/* 一盅兩件 — 介面語言
    zh-Hant / zh-Hans（由 build-i18n.py 生成）/ en
    卡名、提示、回憶以繁體中文為 key，切換時查表。 */
 window.YC_I18N = {
@@ -58,6 +58,28 @@ window.YC_I18N = {
       done: '完成',
       replay: '再玩一次',
       home: '返首頁',
+      journeyAria: '茶樓一日進度',
+      journeyMorning: '朝',
+      journeyNoon: '晝',
+      journeyEvening: '暮',
+      journeyNext: '下一站',
+      journeyDone: '完成',
+      journeyProgress: '{done}/{total} 關',
+      campaignNextFoot: '下一站：{theme} · 第 {level} 關',
+      campaignDoneFoot: '茶樓一日完成 · 全旅程 {time}',
+      campaignKicker: '茶樓一日',
+      campaignTitle: '由朝早，飲到黃昏。',
+      campaignLead: '你行完茶樓、街市、公園。',
+      campaignSummary: '三個地方，三種心情。',
+      grandTotal: '全旅程總時間',
+      nextStation: '下一站：{theme}',
+      finishJourney: '完成旅程',
+      campaignComplete: '全旅程完成',
+      printCertificate: '列印茶樓常客證',
+      certificateTitle: '茶樓常客證',
+      certificateDate: '日期',
+      campaignAlbum: '你收集了 {n} 張回憶卡。',
+      campaignStarsAria: '全旅程總星數',
       albumTitle: '回憶相簿',
       albumSub: '已收集 {n} / {total} 張',
       albumEmpty: '仲未有回憶卡，玩一局啦。',
@@ -165,6 +187,28 @@ window.YC_I18N = {
       done: 'Finish',
       replay: 'Play again',
       home: 'Home',
+      journeyAria: 'A day at the teahouse progress',
+      journeyMorning: 'Morning',
+      journeyNoon: 'Noon',
+      journeyEvening: 'Evening',
+      journeyNext: 'Next',
+      journeyDone: 'Done',
+      journeyProgress: '{done}/{total}',
+      campaignNextFoot: 'Next stop: {theme} · level {level}',
+      campaignDoneFoot: 'Teahouse day complete · journey {time}',
+      campaignKicker: 'A day at the teahouse',
+      campaignTitle: 'From morning tea to dusk.',
+      campaignLead: 'You walked through the teahouse, market and park.',
+      campaignSummary: 'Three places, three moods.',
+      grandTotal: 'Journey total',
+      nextStation: 'Next stop: {theme}',
+      finishJourney: 'Finish the journey',
+      campaignComplete: 'Journey complete',
+      printCertificate: 'Print teahouse regular card',
+      certificateTitle: 'Teahouse Regular',
+      certificateDate: 'Date',
+      campaignAlbum: 'You collected {n} memory cards.',
+      campaignStarsAria: 'Journey stars',
       albumTitle: 'Memory album',
       albumSub: 'Collected {n} / {total}',
       albumEmpty: 'No memory cards yet — play a round.',
@@ -387,5 +431,3 @@ window.YC_I18N = {
     }
   }
 };
-
-

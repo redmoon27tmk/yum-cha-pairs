@@ -34,6 +34,8 @@
           <p class="tagline" data-i18n="tagline">慢慢嘆 · 齊齊玩</p>
         </div>
 
+        <div class="journey" id="journey" role="group" aria-label="茶樓一日進度" data-i18n-aria="journeyAria"></div>
+
         <div class="themes" id="themeRow" role="group" aria-label="選擇主題" data-i18n-aria="chooseThemeAria"></div>
 
         <div class="mode-row" role="group" aria-label="遊玩模式" data-i18n-aria="modeAria">
@@ -130,11 +132,41 @@
         <p class="final-text"><span data-i18n="finalTextPrefix">你集齊咗</span> <b id="finalCount">0</b> <span data-i18n="finalTextSuffix">張回憶卡。</span></p>
         <p class="final-time"><span data-i18n="totalTime">總時間</span> <b id="finalTimeValue">00:00</b></p>
         <div class="stars" id="finalStars" aria-label="總星數">★★★</div>
-        <button class="primary" id="finalAlbum" type="button" data-i18n="finalAlbum">睇相簿</button>
+        <button class="primary" id="nextStationBtn" type="button" hidden>下一站：街市</button>
+        <button class="secondary" id="finalAlbum" type="button" data-i18n="finalAlbum">睇相簿</button>
         <div class="sub-actions">
           <button class="ghost" id="finalAgain" type="button" data-i18n="replay">再玩一次</button>
           <span class="dot" aria-hidden="true"></span>
           <button class="ghost" id="finalHome" type="button" data-i18n="home">返首頁</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 茶樓一日完成 ============ -->
+    <section class="screen" id="screen-campaign">
+      <div class="campaign-final">
+        <p class="kicker" data-i18n="campaignKicker">茶樓一日</p>
+        <h2 class="result-title" data-i18n="campaignTitle">由朝早，飲到黃昏。</h2>
+        <p class="campaign-lead" data-i18n="campaignLead">你行完茶樓、街市、公園。</p>
+
+        <p class="cert-label" data-i18n="certificateTitle">茶樓常客證</p>
+        <div class="journey-summary" id="journeySummary"></div>
+        <p class="campaign-date"><span data-i18n="certificateDate">日期</span> <b id="campaignDate"></b></p>
+
+        <div class="grand-total">
+          <span data-i18n="grandTotal">全旅程總時間</span>
+          <b id="campaignTotal">00:00</b>
+        </div>
+
+        <div class="stars" id="campaignStars" aria-label="全旅程總星數">★★★</div>
+        <p class="campaign-album" id="campaignAlbum"></p>
+
+        <button class="primary" id="campaignAlbumBtn" type="button" data-i18n="finalAlbum">睇相簿</button>
+        <button class="secondary" id="printCertBtn" type="button" data-i18n="printCertificate">列印茶樓常客證</button>
+        <div class="sub-actions">
+          <button class="ghost" id="campaignAgain" type="button" data-i18n="replay">再玩一次</button>
+          <span class="dot" aria-hidden="true"></span>
+          <button class="ghost" id="campaignHome" type="button" data-i18n="home">返首頁</button>
         </div>
       </div>
     </section>
